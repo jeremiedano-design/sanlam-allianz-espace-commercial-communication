@@ -1,0 +1,583 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#003781;--navy2:#0053a8;--navy3:#0075C9;--navy-lt:#e8eef8;--navy-llt:#f2f5fb;
+  --ink:#111827;--ink2:#374151;--ink3:#6b7280;--ink4:#9ca3af;
+  --bg:#f4f6f9;--white:#ffffff;--bdr:#e5e7eb;--bdr2:#d1d5db;
+  --green:#059669;--amber:#d97706;--red:#dc2626;
+  --ease:cubic-bezier(.25,.46,.45,.94);--spring:cubic-bezier(.34,1.56,.64,1);
+}
+.shell{font-family:'DM Sans',ui-sans-serif,sans-serif;background:var(--bg);display:flex;min-height:820px;color:var(--ink);}
+.sidebar{width:220px;flex-shrink:0;background:var(--white);border-right:1px solid var(--bdr);display:flex;flex-direction:column;}
+.sb-logo{padding:16px 18px 14px;border-bottom:1px solid var(--bdr);}
+.sb-logo svg{width:108px;height:auto;}
+.sb-nav{flex:1;padding:10px 0;}
+.sb-section-lbl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink4);padding:8px 18px 4px;display:block;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:7px 10px;margin:0 8px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--ink2);transition:all .18s var(--ease);user-select:none;position:relative;}
+.sb-item:hover{background:var(--navy-llt);color:var(--navy);}
+.sb-item.active{background:var(--navy);color:#fff;}
+.sb-item.active .sb-ico{color:#fff;}
+.sb-ico{width:15px;height:15px;flex-shrink:0;color:var(--ink3);transition:color .16s;}
+.sb-item:hover .sb-ico{color:var(--navy);}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:50px;flex-shrink:0;}
+.sb-badge.ok{background:var(--navy3);}
+.sb-foot{padding:12px;border-top:1px solid var(--bdr);}
+.sb-user{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;cursor:pointer;transition:background .16s;}
+.sb-user:hover{background:var(--navy-llt);}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.topbar{height:52px;background:var(--white);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 22px;gap:12px;flex-shrink:0;}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink3);}
+.breadcrumb .cur{color:var(--ink);font-weight:600;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.ic-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--bdr);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .16s;color:var(--ink3);}
+.ic-btn:hover{background:var(--navy-llt);border-color:var(--navy-lt);color:var(--navy);}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:var(--red);position:absolute;top:4px;right:4px;}
+.content{flex:1;padding:22px;overflow-y:auto;}
+.panel{display:none;animation:fadeUp .3s var(--spring) forwards;}
+.panel.on{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.page-title{font-family:'Sora',ui-sans-serif,sans-serif;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.01em;}
+.page-sub{font-size:12.5px;color:var(--ink3);margin-top:3px;}
+.card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:16px;}
+.btn{padding:7px 14px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s var(--spring);display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--navy);color:#fff;}
+.btn-primary:hover{background:var(--navy2);transform:translateY(-1px);}
+.btn-ghost{background:var(--white);border:1px solid var(--bdr);color:var(--ink2);}
+.btn-ghost:hover{border-color:var(--bdr2);background:var(--bg);}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.inp{background:var(--white);border:1px solid var(--bdr);border-radius:8px;padding:8px 12px;color:var(--ink);font-family:inherit;font-size:13px;outline:none;transition:border .18s;}
+.inp:focus{border-color:var(--navy3);box-shadow:0 0 0 3px rgba(0,117,201,.1);}
+.inp::placeholder{color:var(--ink4);}
+.div{height:1px;background:var(--bdr);margin:14px 0;}
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:50px;font-size:11.5px;font-weight:600;}
+.bdg-new{background:var(--navy-llt);color:var(--navy2);border:1px solid var(--navy-lt);}
+.bdg-read{background:#f9fafb;color:var(--ink4);border:1px solid var(--bdr);}
+.bdg-ok{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;}
+.bdg-plan{background:#fffbeb;color:#92400e;border:1px solid #fde68a;}
+.bdg-act{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
+.bdg-end{background:#f9fafb;color:var(--ink4);border:1px solid var(--bdr);}
+.sect-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.sect-ttl{font-family:'Sora',ui-sans-serif,sans-serif;font-size:13.5px;font-weight:700;color:var(--ink);}
+.ftab-row{display:flex;gap:5px;margin-bottom:16px;}
+.ft{padding:4px 12px;border-radius:7px;font-size:12.5px;font-weight:500;background:var(--white);border:1px solid var(--bdr);color:var(--ink3);cursor:pointer;transition:all .16s;}
+.ft.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+.ft:hover:not(.on){background:var(--navy-llt);color:var(--navy);}
+
+/* Messages inbox */
+.msg-row{display:flex;gap:0;cursor:pointer;border-bottom:1px solid var(--bdr);transition:background .15s;}
+.msg-row:last-child{border-bottom:none;}
+.msg-row:hover{background:var(--navy-llt);}
+.msg-row.unread{background:#fafcff;}
+.msg-row.unread .msg-sender{font-weight:700;color:var(--ink);}
+.msg-row.unread .msg-subject{font-weight:600;color:var(--ink);}
+.msg-unread-dot{width:7px;height:7px;border-radius:50%;background:var(--navy3);flex-shrink:0;margin-top:5px;}
+.msg-read-dot{width:7px;height:7px;flex-shrink:0;}
+.msg-left{width:36px;padding:14px 0 14px 14px;display:flex;align-items:flex-start;justify-content:center;}
+.msg-body{flex:1;padding:12px 14px;}
+.msg-sender{font-size:13.5px;font-weight:500;color:var(--ink2);}
+.msg-subject{font-size:13px;color:var(--ink2);margin-top:1px;}
+.msg-preview{font-size:12.5px;color:var(--ink4);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px;}
+.msg-right{padding:12px 14px;text-align:right;flex-shrink:0;}
+.msg-time{font-size:12px;color:var(--ink4);}
+.msg-canal{font-size:11px;color:var(--ink4);margin-top:4px;}
+
+/* Message détail */
+.msg-detail{background:var(--white);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;}
+.msg-detail-hdr{padding:16px 20px;border-bottom:1px solid var(--bdr);background:#fafcff;}
+.msg-detail-meta{display:flex;gap:16px;margin-top:8px;font-size:12.5px;color:var(--ink3);}
+.msg-detail-body{padding:20px;font-size:14px;line-height:1.7;color:var(--ink2);}
+.canal-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:50px;font-size:11.5px;background:var(--navy-llt);color:var(--navy2);border:1px solid var(--navy-lt);}
+
+/* Actualités */
+.ac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
+.ac-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:15px;cursor:pointer;transition:all .2s var(--ease);display:flex;flex-direction:column;}
+.ac-card:hover{border-color:var(--bdr2);transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,55,129,.06);}
+.ac-card.unread{border-left:3px solid var(--navy3);}
+.cat-tag{display:inline-block;padding:2px 9px;border-radius:5px;font-size:11px;font-weight:600;}
+.ac-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.45;margin:8px 0 6px;}
+.ac-excerpt{font-size:12.5px;color:var(--ink3);line-height:1.55;flex:1;}
+.ac-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid var(--bdr);}
+
+/* Campagnes */
+.camp-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:16px 18px;margin-bottom:12px;transition:all .18s;}
+.camp-card:hover{border-color:var(--bdr2);}
+.camp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.camp-title{font-size:14px;font-weight:600;color:var(--ink);}
+.camp-date{font-size:12px;color:var(--ink4);margin-top:2px;}
+.camp-desc{font-size:13px;color:var(--ink3);line-height:1.55;margin:10px 0;}
+.pb{height:6px;border-radius:3px;background:var(--bdr);overflow:hidden;}
+.pf{height:100%;border-radius:3px;background:var(--navy3);transition:width .6s var(--ease);}
+.camp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.cs{background:var(--bg);border-radius:8px;padding:10px 12px;}
+.cs-val{font-family:'Sora',ui-sans-serif,sans-serif;font-size:16px;font-weight:700;color:var(--navy);}
+.cs-lbl{font-size:11px;color:var(--ink4);margin-top:2px;}
+.camp-actions{display:flex;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bdr);}
+.chi-row{display:flex;gap:3px;}
+.chi-c{width:22px;height:22px;border-radius:5px;background:var(--navy-llt);color:var(--navy2);display:flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--navy-lt);}
+
+/* Welcome banner */
+.banner{background:var(--navy);border-radius:12px;padding:18px 22px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.banner-ttl{font-family:'Sora',ui-sans-serif,sans-serif;font-size:15px;font-weight:700;color:#fff;}
+.banner-sub{font-size:12.5px;color:rgba(255,255,255,.65);margin-top:3px;}
+.banner-kpis{display:flex;gap:20px;}
+.bk{text-align:center;}
+.bk-val{font-family:'Sora',ui-sans-serif,sans-serif;font-size:20px;font-weight:700;color:#fff;}
+.bk-lbl{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px;}
+
+/* comment area */
+.comment-box{background:var(--bg);border-radius:10px;padding:14px;}
+.cmt{display:flex;gap:9px;margin-bottom:12px;}
+.cmt:last-child{margin-bottom:0;}
+.cmt-body{flex:1;background:var(--white);border:1px solid var(--bdr);border-radius:9px;padding:10px 13px;}
+.cmt-author{font-size:12.5px;font-weight:600;color:var(--ink);}
+.cmt-time{font-size:11.5px;color:var(--ink4);margin-left:8px;}
+.cmt-text{font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.5;}
+.cmt-input-row{display:flex;gap:8px;margin-top:10px;}
+</style>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <svg viewBox="0 0 1224.36 141.74" xmlns="http://www.w3.org/2000/svg">
+        <style>.L0{fill:#003781;}.L1{fill:#0075C9;}</style>
+        <path class="L0" d="M699.3,72.26h-19.98l10.64-34.72L699.3,72.26z M734.03,110.55l-24.79-87.03c-1.42-5.14-4.54-7.52-9.94-7.52h-35.3v8.22h2.97c3.68,0,5.68,1.44,5.68,4.26c0,1.85-0.41,3.4-1.88,7.64l-24.81,74.43h22.99l6.81-22.81h26.93l6.38,22.81H734.03z M740.53,110.55h22.24V23.24c0-4.55-2.67-7.24-7.08-7.24h-21.82v8.22h1.42c3.68,0,5.23,1.56,5.23,5.28V110.55z M778.35,110.55h22.26V23.24c0-4.55-2.7-7.24-7.09-7.24H771.7v8.22h1.39c3.7,0,5.26,1.56,5.26,5.28V110.55z M831.9,39.69h-21.53v8.06h1.27c3.68,0,5.24,1.69,5.24,5.38v57.42H839V46.9C839,42.37,836.29,39.69,831.9,39.69 M839.41,24.63c0-6.34-4.69-10.18-12.75-10.18c-7.93,0-12.78,3.84-12.78,10.18c0,6.41,4.85,10.21,12.78,10.21C834.72,34.84,839.41,31.04,839.41,24.63 M887.72,90.29c-3.7,3.83-8.22,6.12-12.04,6.12c-3.99,0-5.39-1.96-5.39-7.27c0-5.25,1.11-7.63,5.09-9.18c2.97-1.29,6.8-2.42,12.34-3.45V90.29z M895.1,110.55h20.27v-7.63h-1c-3.82,0-5.23-1.72-5.23-6.23V62.93c0-17.99-6.24-24.26-24.26-24.26c-5.8,0-11.47,0.74-16.98,2.01c-5.56,1.26-8.4,2.4-15.03,5.67l4.93,13.62c7.38-3.55,15.47-5.54,21.83-5.54c5.97,0,8.1,2.13,8.1,8.33v1.58c-9.07,1.43-11.9,2.01-17.02,3.14c-2.95,0.7-5.69,1.54-8.37,2.68c-8.94,3.59-13.16,10.49-13.16,21.11c0,13.47,5.8,19.97,17.85,19.97c4.39,0,8.37-0.84,11.92-2.24c3.11-1.38,4.95-2.54,9.5-6.09v0.99C888.44,108.29,890.69,110.55,895.1,110.55 M965.37,110.55h22.11V62.37c0-11.22-0.82-14.76-4.37-18.56c-2.98-3.28-7.52-4.96-13.35-4.96c-8.65,0-14.74,2.68-22.93,10.34v-2.83c0-4.41-2.3-6.66-6.83-6.66h-21v8.06h1.28c3.68,0,5.26,1.69,5.26,5.38v57.41h22.1V62.64c3.7-4.12,7.51-5.97,11.91-5.97c4.7,0,5.81,1.85,5.81,8.98V110.55z M997.39,110.55h55.7V95.67h-30.9l29.49-41.37V39.68h-46.2c-5.25,0-7.66,2.4-7.66,7.66v12.88h8.22v-1.26c0-3.26,1.7-4.82,5.22-4.82h15.9l-29.77,41.82V110.55z"/>
+        <path class="L1" d="M221.51,97.92c2.34-3.55,3.5-7.87,3.5-12.97c0-4.21-0.81-7.76-2.42-10.64c-1.61-2.88-3.73-5.27-6.34-7.15c-2.61-1.88-5.59-3.38-8.92-4.49c-3.34-1.11-6.73-2.05-10.18-2.83c-3.56-0.78-7-1.5-10.34-2.16c-3.33-0.66-6.31-1.47-8.92-2.41c-2.62-0.94-4.73-2.13-6.34-3.58c-1.61-1.44-2.42-3.33-2.42-5.65c0-1.89,0.55-3.41,1.66-4.57c1.11-1.17,2.47-2.05,4.08-2.66c1.61-0.61,3.33-1.03,5.16-1.25c1.83-0.22,3.41-0.33,4.74-0.33c4.21,0,7.95,0.78,11.23,2.33c3.27,1.55,5.35,4.6,6.23,9.15h19.79c-0.56-4.77-1.91-8.84-4.07-12.22c-2.16-3.38-4.88-6.13-8.15-8.23c-3.27-2.11-6.93-3.63-10.98-4.57c-4.05-0.94-8.29-1.41-12.72-1.41c-3.88,0-7.96,0.39-12.22,1.16c-4.27,0.78-8.15,2.14-11.64,4.07c-3.49,1.94-6.38,4.49-8.65,7.65c-2.27,3.16-3.41,7.07-3.41,11.72c0,4.33,0.78,7.96,2.33,10.9c1.55,2.94,3.63,5.35,6.24,7.23c2.6,1.89,5.54,3.38,8.81,4.49c3.27,1.11,6.68,2.05,10.23,2.83c3.44,0.78,6.82,1.49,10.15,2.16c3.33,0.66,6.29,1.47,8.9,2.41c2.61,0.95,4.74,2.19,6.4,3.74c1.66,1.55,2.55,3.55,2.66,5.99c0.11,2.44-0.47,4.41-1.75,5.9c-1.28,1.5-2.91,2.64-4.91,3.41c-1.99,0.78-4.13,1.31-6.4,1.58c-2.27,0.28-4.3,0.42-6.07,0.42c-5.1,0-9.48-1.11-13.14-3.33c-3.66-2.22-5.77-6.1-6.32-11.64h-18.96c0.11,5.1,1.14,9.51,3.08,13.22c1.94,3.72,4.61,6.82,8,9.31c3.39,2.49,7.39,4.35,12,5.57c4.61,1.22,9.64,1.83,15.09,1.83c4.44,0,8.94-0.5,13.5-1.5c4.56-1,8.7-2.6,12.41-4.82C216.15,104.35,219.18,101.47,221.51,97.92M349.41,110.56h19.46V66.97c0-4.39-0.39-8.38-1.17-11.99c-0.78-3.61-2.13-6.67-4.04-9.18c-1.92-2.51-4.55-4.48-7.88-5.89c-3.34-1.42-7.61-2.12-12.82-2.12c-4.11,0-8.13,0.94-12.06,2.81c-3.93,1.87-7.13,4.87-9.59,8.98h-0.41v-9.87h-18.5v70.86h19.46V73.41c0-7.22,1.19-12.41,3.56-15.56c2.38-3.15,6.21-4.73,11.51-4.73c4.66,0,7.91,1.44,9.74,4.32c1.82,2.88,2.74,7.25,2.74,13.09V110.56z M377.32,110.56h19.46V12.69h-19.46V110.56z"/>
+        <rect x="617.3" class="L0" width="5.91" height="141.73"/>
+        <path class="L0" d="M1113.9,110.56h20.37V39.69h-12.06c-5.97,0-8.31,2.19-8.31,8.31V110.56z M1143.26,110.56h20.49V32.21c0-6.23-2.21-8.33-8.27-8.33h-18.3v8.73h1.09c4.18,0,4.99,0.94,4.99,5.97V110.56z M1172.75,110.56h20.33V48c0-6.11-2.36-8.31-8.32-8.31h-12.01V110.56z M1224.36,70.88c0-40.53-30.31-70.88-70.86-70.88c-40.56,0-70.87,30.35-70.87,70.88c0,40.58,30.31,70.86,70.87,70.86C1194.04,141.74,1224.36,111.45,1224.36,70.88 M1213.01,70.87c0,34.46-25.07,59.52-59.52,59.52c-34.45,0-59.52-25.06-59.52-59.52c0-34.47,25.07-59.53,59.52-59.53C1187.94,11.34,1213.01,36.55,1213.01,70.87"/>
+        <path class="L1" d="M46.24,21.18C49.5,15.21,54.39,8.15,48.41,0c0,0-1.62,2.71-47.26,64.09l-0.15,0.18C0.37,65.21,0,66.34,0,67.74v0.11c0,1.71,0.47,3.19,1.3,4.42l-0.02,0.01l17.19,27.91c1.58,2.99,2.08,8.56,2.15,13.03c0.03,2,0.02,6.63,0.02,9.36h0c0.01,4.89,4.16,7.75,9.47,7.81h21.1v-23.78c0.05-1.63,0.07-9.53-0.49-11.3c-0.62-2.78-1.83-4.52-3.99-6.53c-5.38-4.96-10.33-8.15-14.14-14.12c-3.26-4.34-5.43-10.33-5.43-15.76c0-5.43,1.63-9.77,4.35-13.57c3.54-5.66,7.25-11.32,10.32-16.31l-0.01-0.02C43.27,26.59,44.73,24.04,46.24,21.18"/>
+        <path class="L1" d="M54.55,36.99c-12.08,0-21.86,9.68-21.86,21.61c0,11.93,9.78,21.61,21.86,21.61c12.07,0,21.85-9.68,21.85-21.61C76.4,46.67,66.61,36.99,54.55,36.99"/>
+        <path class="L1" d="M107.78,72.26c0.83-1.22,1.31-2.7,1.31-4.42v-0.11c0-1.39-0.37-2.52-0.99-3.47l-0.15-0.18C62.3,2.71,60.68,0,60.68,0c-5.98,8.14-1.09,15.21,2.17,21.18c1.52,2.86,2.97,5.41,4.44,7.82l-0.01,0.02c3.06,5,6.78,10.65,10.31,16.31c2.71,3.79,4.35,8.14,4.35,13.57c0,5.43-2.18,11.41-5.44,15.76c-3.81,5.97-8.76,9.16-14.13,14.12c-2.17,2.01-3.37,3.75-3.99,6.53c-0.57,1.77-0.54,9.67-0.49,11.3v23.78h21.1c5.3-0.05,9.46-2.92,9.46-7.81h0.01c-0.01-2.73-0.01-7.36,0.02-9.36c0.06-4.47,0.56-10.04,2.15-13.03l17.19-27.91L107.78,72.26z"/>
+      </svg>
+    </div>
+
+    <nav class="sb-nav">
+      <span class="sb-section-lbl">Navigation</span>
+      <div class="sb-item" onclick="goPanel('accueil',this)">
+        <svg class="sb-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Accueil
+      </div>
+      <span class="sb-section-lbl">Communication</span>
+      <div class="sb-item active" id="ni-msg" onclick="goPanel('messages',this)">
+        <svg class="sb-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
+        <span class="sb-badge">3</span>
+      </div>
+      <div class="sb-item" id="ni-actu" onclick="goPanel('actualites',this)">
+        <svg class="sb-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+        Actualités
+        <span class="sb-badge ok">2</span>
+      </div>
+      <div class="sb-item" id="ni-camp" onclick="goPanel('campagnes',this)">
+        <svg class="sb-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Campagnes
+      </div>
+      <span class="sb-section-lbl">Mon espace</span>
+      <div class="sb-item" onclick="goPanel('profil',this)">
+        <svg class="sb-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Mon profil
+      </div>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="av" style="width:30px;height:30px;background:var(--navy3);font-size:11px;color:#fff;font-weight:700;">KA</div>
+        <div style="min-width:0;">
+          <div style="font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Konan Aya</div>
+          <div style="font-size:11px;color:var(--ink4);">Commercial</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>Espace Commercial</span>
+        <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        <span class="cur" id="bc-cur">Messages</span>
+      </div>
+      <div class="tb-right">
+        <div style="position:relative;">
+          <svg style="position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--ink4);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="inp" type="text" placeholder="Rechercher…" style="width:180px;padding-left:30px;height:32px;font-size:12.5px;">
+        </div>
+        <div style="position:relative;">
+          <button class="ic-btn" id="notif-btn" onclick="goPanel('messages',document.getElementById('ni-msg'))">
+            <svg style="width:15px;height:15px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+          <div class="notif-dot" id="notif-indicator"></div>
+        </div>
+        <div style="width:1px;height:20px;background:var(--bdr);"></div>
+        <div style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:4px 10px 4px 6px;border-radius:8px;border:1px solid var(--bdr);background:var(--white);">
+          <div class="av" style="width:26px;height:26px;background:var(--navy3);font-size:10px;color:#fff;">KA</div>
+          <span style="font-size:13px;font-weight:500;color:var(--ink2);">Konan Aya</span>
+          <svg style="width:12px;height:12px;color:var(--ink4);" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- PANEL MESSAGES -->
+      <div class="panel on" id="p-messages">
+        <div class="page-hdr">
+          <div>
+            <div class="page-title">Messages reçus</div>
+            <div class="page-sub">Communications envoyées par l'administration</div>
+          </div>
+          <span style="font-size:13px;color:var(--ink3);"><strong style="color:var(--navy);">3</strong> non lus</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:16px;align-items:start;">
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:10px 14px;border-bottom:1px solid var(--bdr);display:flex;gap:6px;">
+              <div class="ft on" id="ft-tous" onclick="selFt2(this,'tous')">Tous</div>
+              <div class="ft" id="ft-nonlus" onclick="selFt2(this,'nonlus')">Non lus</div>
+              <div class="ft" id="ft-lus" onclick="selFt2(this,'lus')">Lus</div>
+            </div>
+            <div id="inbox-list">
+              <div class="msg-row unread" onclick="openMsg(0)">
+                <div class="msg-left"><div class="msg-unread-dot"></div></div>
+                <div class="msg-body">
+                  <div class="msg-sender">Administration Sanlam</div>
+                  <div class="msg-subject">Lancement Assurance Santé Pro — Q2 2026</div>
+                  <div class="msg-preview">Chers partenaires, Nous avons le plaisir de vous annoncer le lancement…</div>
+                </div>
+                <div class="msg-right">
+                  <div class="msg-time">Auj. 08h47</div>
+                  <div class="msg-canal">📧 Email</div>
+                </div>
+              </div>
+              <div class="msg-row unread" onclick="openMsg(1)">
+                <div class="msg-left"><div class="msg-unread-dot"></div></div>
+                <div class="msg-body">
+                  <div class="msg-sender">Administration Sanlam</div>
+                  <div class="msg-subject">Rappel — Formation conformité obligatoire Q2</div>
+                  <div class="msg-preview">Ce rappel concerne la formation conformité réglementaire CIMA avant le 30 avril…</div>
+                </div>
+                <div class="msg-right">
+                  <div class="msg-time">Hier 09h02</div>
+                  <div class="msg-canal">💬 WhatsApp</div>
+                </div>
+              </div>
+              <div class="msg-row unread" onclick="openMsg(2)">
+                <div class="msg-left"><div class="msg-unread-dot"></div></div>
+                <div class="msg-body">
+                  <div class="msg-sender">Administration Sanlam</div>
+                  <div class="msg-subject">Nouveaux tarifs partenaires — Avril 2026</div>
+                  <div class="msg-preview">Veuillez trouver ci-joint la grille tarifaire mise à jour pour les produits…</div>
+                </div>
+                <div class="msg-right">
+                  <div class="msg-time">12 avr.</div>
+                  <div class="msg-canal">📱 SMS</div>
+                </div>
+              </div>
+              <div class="msg-row" onclick="openMsg(3)">
+                <div class="msg-left"><div class="msg-read-dot"></div></div>
+                <div class="msg-body">
+                  <div class="msg-sender" style="color:var(--ink3);font-weight:400;">Administration Sanlam</div>
+                  <div class="msg-subject" style="color:var(--ink3);">Bilan T1 2026 — Résultats commerciaux</div>
+                  <div class="msg-preview">Le bilan du trimestre 1 2026 confirme une progression de 14% sur les contrats…</div>
+                </div>
+                <div class="msg-right">
+                  <div class="msg-time">05 avr.</div>
+                  <div class="msg-canal">📧 Email</div>
+                </div>
+              </div>
+              <div class="msg-row" onclick="openMsg(4)">
+                <div class="msg-left"><div class="msg-read-dot"></div></div>
+                <div class="msg-body">
+                  <div class="msg-sender" style="color:var(--ink3);font-weight:400;">Administration Sanlam</div>
+                  <div class="msg-subject" style="color:var(--ink3);">Soirée Partenaires — Abidjan, 18 mai 2026</div>
+                  <div class="msg-preview">Nous avons le plaisir de vous convier à notre soirée annuelle partenaires…</div>
+                </div>
+                <div class="msg-right">
+                  <div class="msg-time">01 avr.</div>
+                  <div class="msg-canal">📧 Email</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-detail" id="msg-detail">
+            <div class="msg-detail-hdr">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                <div style="font-size:15px;font-weight:700;color:var(--ink);line-height:1.4;" id="msg-title">Lancement Assurance Santé Pro — Q2 2026</div>
+                <span class="canal-chip" id="msg-canal">📧 Email</span>
+              </div>
+              <div class="msg-detail-meta">
+                <span>De : <strong style="color:var(--ink);">Administration Sanlam Allianz</strong></span>
+                <span id="msg-time-lbl">Aujourd'hui à 08h47</span>
+              </div>
+            </div>
+            <div class="msg-detail-body" id="msg-content">
+              <p>Chers partenaires,</p><br>
+              <p>Nous avons le plaisir de vous annoncer officiellement le <strong>lancement de notre nouvelle offre Assurance Santé Pro</strong>, disponible dès le <strong>15 avril 2026</strong>.</p><br>
+              <p>Cette nouvelle offre inclut :</p>
+              <ul style="margin:8px 0 8px 20px;line-height:1.9;">
+                <li>Couverture soins dentaires étendue (plafond relevé à 500 000 FCFA)</li>
+                <li>Prise en charge optique intégrée</li>
+                <li>Téléconsultation médicale 24h/24</li>
+                <li>Réseau de cliniques partenaires en Côte d'Ivoire</li>
+              </ul>
+              <p>Vous trouverez les supports de vente actualisés dans votre espace documents. Toute l'équipe commerciale est disponible pour répondre à vos questions.</p><br>
+              <p style="color:var(--ink3);">Cordialement,<br><strong style="color:var(--ink);">La Direction Commerciale — Sanlam Allianz CI</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL ACTUALITÉS -->
+      <div class="panel" id="p-actualites">
+        <div class="page-hdr">
+          <div>
+            <div class="page-title">Actualités</div>
+            <div class="page-sub">Restez informé des dernières nouvelles produits, formations et événements</div>
+          </div>
+          <span style="font-size:13px;color:var(--ink3);"><strong style="color:var(--navy);">2</strong> nouveautés</span>
+        </div>
+
+        <div class="ftab-row">
+          <div class="ft on" onclick="selFt(this)">Toutes</div>
+          <div class="ft" onclick="selFt(this)">Produits</div>
+          <div class="ft" onclick="selFt(this)">Formations</div>
+          <div class="ft" onclick="selFt(this)">Événements</div>
+          <div class="ft" onclick="selFt(this)">Partenariats</div>
+        </div>
+
+        <div class="ac-grid">
+          <div class="ac-card unread" onclick="markRead(this)">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="cat-tag" style="background:var(--navy-llt);color:var(--navy2);">Produits</span>
+              <div class="bdg bdg-new">Nouveau</div>
+            </div>
+            <div class="ac-title">Lancement Assurance Santé Pro — Nouvelles garanties 2026</div>
+            <div class="ac-excerpt">Découvrez les nouvelles couvertures incluses dans notre offre phare, désormais étendues aux soins dentaires, à l'optique et à la téléconsultation médicale.</div>
+            <div class="ac-foot">
+              <span style="font-size:11.5px;color:var(--ink4);">15 avr. 2026 · Admin</span>
+              <button class="btn btn-primary btn-sm">Lire l'article</button>
+            </div>
+          </div>
+
+          <div class="ac-card unread" onclick="markRead(this)">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="cat-tag" style="background:#f0fdf4;color:#166534;">Formation</span>
+              <div class="bdg bdg-new">Nouveau</div>
+            </div>
+            <div class="ac-title">Formation conformité réglementaire CIMA — Obligatoire Q2</div>
+            <div class="ac-excerpt">Tous les commerciaux internes doivent valider ce module de certification avant le 30 avril 2026. Durée estimée : 2h. Certification reconnue CIMA.</div>
+            <div class="ac-foot">
+              <span style="font-size:11.5px;color:var(--ink4);">12 avr. 2026 · Admin</span>
+              <button class="btn btn-primary btn-sm">Accéder</button>
+            </div>
+          </div>
+
+          <div class="ac-card" onclick="markRead(this)">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="cat-tag" style="background:#ede9fe;color:#5b21b6;">Événements</span>
+              <div class="bdg bdg-read">Lu</div>
+            </div>
+            <div class="ac-title">Soirée Partenaires — Abidjan Plateau, 18 mai 2026</div>
+            <div class="ac-excerpt">La Direction vous convie à la soirée annuelle des partenaires Sanlam Allianz CI. Programme, lieu et modalités d'inscription disponibles.</div>
+            <div class="ac-foot">
+              <span style="font-size:11.5px;color:var(--ink4);">10 avr. 2026 · Admin</span>
+              <button class="btn btn-ghost btn-sm">Voir les détails</button>
+            </div>
+          </div>
+
+          <div class="ac-card" onclick="markRead(this)">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="cat-tag" style="background:#fffbeb;color:#92400e;">Partenariats</span>
+              <div class="bdg bdg-read">Lu</div>
+            </div>
+            <div class="ac-title">Bilan T1 2026 — Résultats commerciaux et perspectives</div>
+            <div class="ac-excerpt">Le premier trimestre 2026 confirme une progression de 14% sur les nouveaux contrats. Retrouvez les chiffres clés et les objectifs Q2.</div>
+            <div class="ac-foot">
+              <span style="font-size:11.5px;color:var(--ink4);">05 avr. 2026 · Admin</span>
+              <button class="btn btn-ghost btn-sm">Voir les détails</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div class="sect-hdr"><span class="sect-ttl">Commentaires récents</span></div>
+          <div class="comment-box">
+            <div class="cmt">
+              <div class="av" style="width:30px;height:30px;background:var(--navy-lt);font-size:11px;font-weight:700;color:var(--navy);flex-shrink:0;">BK</div>
+              <div class="cmt-body">
+                <div><span class="cmt-author">Bamba Koffi</span><span class="cmt-time">Il y a 3h</span></div>
+                <div class="cmt-text">Très bonne initiative pour l'offre Santé Pro. Est-ce que les plafonds s'appliquent par bénéficiaire ou par contrat ?</div>
+              </div>
+            </div>
+            <div class="cmt">
+              <div class="av" style="width:30px;height:30px;background:var(--navy-lt);font-size:11px;font-weight:700;color:var(--navy);flex-shrink:0;">KA</div>
+              <div class="cmt-body" style="background:var(--navy-llt);border-color:var(--navy-lt);">
+                <div><span class="cmt-author">Konan Aya</span><span class="cmt-time">Il y a 1h</span><span style="margin-left:6px;font-size:11px;background:var(--navy-llt);color:var(--navy2);padding:1px 7px;border-radius:4px;font-weight:600;">Vous</span></div>
+                <div class="cmt-text">Bonne question Bamba, j'aimerais aussi avoir cette précision pour mes clients.</div>
+              </div>
+            </div>
+            <div class="cmt-input-row">
+              <div class="av" style="width:30px;height:30px;background:var(--navy3);font-size:11px;color:#fff;font-weight:700;flex-shrink:0;">KA</div>
+              <input class="inp" type="text" placeholder="Laisser un commentaire…" style="flex:1;height:36px;">
+              <button class="btn btn-primary btn-sm">
+                <svg style="width:13px;height:13px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL CAMPAGNES -->
+      <div class="panel" id="p-campagnes">
+        <div class="page-hdr">
+          <div>
+            <div class="page-title">Campagnes en cours</div>
+            <div class="page-sub">Campagnes actives vous concernant — suivez leur avancement</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:20px;">
+          <div style="background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:14px 16px;">
+            <div style="font-family:'Sora',ui-sans-serif,sans-serif;font-size:22px;font-weight:700;color:var(--navy);">2</div>
+            <div style="font-size:11px;color:var(--ink4);margin-top:4px;font-weight:500;">Campagnes actives</div>
+          </div>
+          <div style="background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:14px 16px;">
+            <div style="font-family:'Sora',ui-sans-serif,sans-serif;font-size:22px;font-weight:700;color:var(--navy);">68%</div>
+            <div style="font-size:11px;color:var(--ink4);margin-top:4px;font-weight:500;">Taux d'engagement</div>
+            <div style="font-size:11px;color:var(--green);margin-top:2px;font-weight:600;">+6 pts vs mois préc.</div>
+          </div>
+          <div style="background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:14px 16px;">
+            <div style="font-family:'Sora',ui-sans-serif,sans-serif;font-size:22px;font-weight:700;color:var(--amber);">1</div>
+            <div style="font-size:11px;color:var(--ink4);margin-top:4px;font-weight:500;">Action requise</div>
+            <div style="font-size:11px;color:var(--amber);margin-top:2px;font-weight:600;">Formation à compléter</div>
+          </div>
+        </div>
+
+        <div class="camp-card">
+          <div class="camp-top">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <div class="bdg bdg-act">Active</div>
+                <span style="font-size:11px;color:var(--ink4);">Jusqu'au 30 avr. 2026</span>
+              </div>
+              <div class="camp-title">Campagne Lancement Assurance Santé Pro Q2</div>
+              <div class="camp-date">Démarrée le 15 avr. 2026 · Canaux : <span style="display:inline-flex;gap:3px;vertical-align:middle;"></span></div>
+            </div>
+            <div class="chi-row" style="flex-shrink:0;"><div class="chi-c">📧</div><div class="chi-c">💬</div><div class="chi-c">📱</div></div>
+          </div>
+          <div class="camp-desc">Campagne de promotion du nouveau produit Assurance Santé Pro ciblant les commerciaux internes et partenaires. Objectif : 80% d'engagement avant le 30 avril.</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--ink3);">Progression globale</span>
+            <span style="font-size:12px;font-weight:600;color:var(--navy);">68%</span>
+          </div>
+          <div class="pb"><div class="pf" style="width:68%;"></div></div>
+          <div class="camp-stats">
+            <div class="cs"><div class="cs-val">8 483</div><div class="cs-lbl">Destinataires touchés</div></div>
+            <div class="cs"><div class="cs-val">72%</div><div class="cs-lbl">Taux d'ouverture</div></div>
+            <div class="cs"><div class="cs-val">3 926</div><div class="cs-lbl">Restants à toucher</div></div>
+          </div>
+          <div class="camp-actions">
+            <button class="btn btn-primary btn-sm">Voir les supports</button>
+            <button class="btn btn-ghost btn-sm">Accéder à la FAQ</button>
+          </div>
+        </div>
+
+        <div class="camp-card" style="border-left:3px solid var(--amber);">
+          <div class="camp-top">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <div class="bdg bdg-act">Active</div>
+                <span style="background:#fffbeb;color:var(--amber);font-size:11px;padding:2px 8px;border-radius:50px;border:1px solid #fde68a;font-weight:600;">Action requise</span>
+              </div>
+              <div class="camp-title">Formation conformité réglementaire CIMA — Q2</div>
+              <div class="camp-date">Échéance : 30 avr. 2026 · Canal : <span style="display:inline-flex;gap:3px;vertical-align:middle;"></span></div>
+            </div>
+            <div class="chi-row" style="flex-shrink:0;"><div class="chi-c">📧</div><div class="chi-c" style="background:#fffbeb;border-color:#fde68a;color:var(--amber);">✨</div></div>
+          </div>
+          <div class="camp-desc">Vous n'avez pas encore complété cette formation obligatoire. Il vous reste <strong style="color:var(--amber);">15 jours</strong> pour valider le module de certification CIMA.</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--ink3);">Votre progression</span>
+            <span style="font-size:12px;font-weight:600;color:var(--amber);">0% — Non démarré</span>
+          </div>
+          <div class="pb"><div class="pf" style="width:0%;background:#d97706;"></div></div>
+          <div class="camp-stats">
+            <div class="cs"><div class="cs-val">2 050</div><div class="cs-lbl">Participants à ce jour</div></div>
+            <div class="cs"><div class="cs-val">41%</div><div class="cs-lbl">Taux de complétion</div></div>
+            <div class="cs"><div class="cs-val" style="color:var(--amber);">2h</div><div class="cs-lbl">Durée estimée</div></div>
+          </div>
+          <div class="camp-actions">
+            <button class="btn btn-primary btn-sm" style="background:var(--amber);">Démarrer la formation</button>
+            <button class="btn btn-ghost btn-sm">Me rappeler demain</button>
+          </div>
+        </div>
+
+        <div class="camp-card" style="opacity:.72;">
+          <div class="camp-top">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <div class="bdg bdg-end">Terminée</div>
+                <span style="font-size:11px;color:var(--ink4);">01 jan – 31 mar 2026</span>
+              </div>
+              <div class="camp-title">Actualités produits T1 2026</div>
+            </div>
+            <div class="chi-row" style="flex-shrink:0;"><div class="chi-c">📧</div><div class="chi-c">📱</div></div>
+          </div>
+          <div class="div" style="margin:10px 0;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--ink3);">Progression finale</span>
+            <span style="font-size:12px;font-weight:600;color:var(--green);">100% — Terminée</span>
+          </div>
+          <div class="pb"><div class="pf" style="width:100%;background:var(--green);"></div></div>
+          <div style="margin-top:10px;"><button class="btn btn-ghost btn-sm">Consulter le rapport</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var msgs=[
+  {title:'Lancement Assurance Santé Pro — Q2 2026',canal:'📧 Email',time:'Aujourd\'hui à 08h47',body:`<p>Chers partenaires,</p><br><p>Nous avons le plaisir de vous annoncer officiellement le <strong>lancement de notre nouvelle offre Assurance Santé Pro</strong>, disponible dès le <strong>15 avril 2026</strong>.</p><br><p>Cette nouvelle offre inclut :</p><ul style="margin:8px 0 8px 20px;line-height:1.9;"><li>Couverture soins dentaires étendue (plafond à 500 000 FCFA)</li><li>Prise en charge optique intégrée</li><li>Téléconsultation médicale 24h/24</li><li>Réseau de cliniques partenaires en Côte d'Ivoire</li></ul><p>Vous trouverez les supports de vente actualisés dans votre espace documents.</p><br><p style="color:var(--ink3);">Cordialement,<br><strong style="color:var(--ink);">La Direction Commerciale — Sanlam Allianz CI</strong></p>`},
+  {title:'Rappel — Formation conformité obligatoire Q2',canal:'💬 WhatsApp',time:'Hier à 09h02',body:`<p>Bonjour,</p><br><p>Ce message est un <strong>rappel concernant la formation conformité réglementaire CIMA</strong>, obligatoire pour tous les commerciaux internes avant le <strong>30 avril 2026</strong>.</p><br><p>Durée estimée : 2 heures. À l'issue de la formation, une certification reconnue vous sera délivrée.</p><br><p>Merci de vous connecter sur votre espace pour démarrer le module.</p><br><p style="color:var(--ink3);">Cordialement,<br><strong style="color:var(--ink);">La Direction Commerciale</strong></p>`},
+  {title:'Nouveaux tarifs partenaires — Avril 2026',canal:'📱 SMS',time:'12 avr. à 14h30',body:`<p>Bonjour,</p><br><p>Veuillez trouver ci-joint la <strong>grille tarifaire mise à jour</strong> pour l'ensemble des produits Sanlam Allianz CI, applicable à compter du 1er mai 2026.</p><br><p>Les principales évolutions portent sur :</p><ul style="margin:8px 0 8px 20px;line-height:1.9;"><li>Révision des primes Assurance Vie (+3%)</li><li>Nouveaux barèmes pour l'Assurance Santé Pro</li><li>Introduction de la formule Famille Étendue</li></ul><br><p style="color:var(--ink3);">Cordialement,<br><strong style="color:var(--ink);">La Direction Commerciale</strong></p>`},
+  {title:'Bilan T1 2026 — Résultats commerciaux',canal:'📧 Email',time:'05 avr. à 10h15',body:`<p>Chers commerciaux,</p><br><p>Le bilan du <strong>trimestre 1 2026</strong> confirme une progression de <strong>+14%</strong> sur les nouveaux contrats par rapport à la même période en 2025.</p><br><p>Points saillants :</p><ul style="margin:8px 0 8px 20px;line-height:1.9;"><li>Assurance Vie : +18% de nouveaux contrats</li><li>Assurance Santé : +11%</li><li>Partenariats actifs : 312 (vs 280 en T1 2025)</li></ul><br><p style="color:var(--ink3);">Cordialement,<br><strong style="color:var(--ink);">La Direction Générale</strong></p>`},
+  {title:'Soirée Partenaires — Abidjan Plateau, 18 mai 2026',canal:'📧 Email',time:'01 avr. à 09h00',body:`<p>Chers partenaires,</p><br><p>Nous avons le plaisir de vous convier à notre <strong>soirée annuelle des partenaires Sanlam Allianz CI</strong>, le <strong>18 mai 2026 à partir de 19h00</strong>, au Sofitel Abidjan Hôtel Ivoire.</p><br><p>Au programme : présentation des nouveautés 2026, remise des trophées commerciaux et dîner de gala.</p><br><p>Merci de confirmer votre présence avant le 30 avril.</p><br><p style="color:var(--ink3);">Cordialement,<br><strong style="color:var(--ink);">La Direction Commerciale</strong></p>`}
+];
+var panels={messages:'Messages',actualites:'Actualités',campagnes:'Campagnes',accueil:'Accueil',profil:'Mon profil'};
+function goPanel(id,el){
+  Object.keys(panels).forEach(k=>{var p=document.getElementById('p-'+k);if(p){p.classList.remove('on');p.style.animation='none';}});
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  var p=document.getElementById('p-'+id);
+  if(p){p.classList.add('on');void p.offsetHeight;p.style.animation='';}
+  document.getElementById('bc-cur').textContent=panels[id]||id;
+}
+function openMsg(i){
+  var m=msgs[i];
+  document.getElementById('msg-title').textContent=m.title;
+  document.getElementById('msg-canal').textContent=m.canal;
+  document.getElementById('msg-time-lbl').textContent=m.time;
+  document.getElementById('msg-content').innerHTML=m.body;
+  var rows=document.querySelectorAll('.msg-row');
+  rows.forEach(function(r,idx){if(idx===i){r.classList.remove('unread');r.querySelector('.msg-unread-dot,.msg-read-dot').style.background='transparent';}});
+  updateUnreadCount();
+}
+function updateUnreadCount(){
+  var n=document.querySelectorAll('.msg-row.unread').length;
+  var sb=document.querySelector('#ni-msg .sb-badge');
+  if(sb){sb.textContent=n>0?n:'';sb.style.display=n>0?'':'none';}
+  var ni=document.getElementById('notif-indicator');
+  if(ni){ni.style.display=n>0?'block':'none';}
+}
+function selFt2(el,type){
+  document.querySelectorAll('#p-messages .ft').forEach(f=>f.classList.remove('on'));
+  el.classList.add('on');
+}
+function selFt(el){el.closest('.ftab-row').querySelectorAll('.ft').forEach(f=>f.classList.remove('on'));el.classList.add('on');}
+function markRead(card){card.classList.remove('unread');var b=card.querySelector('.bdg');if(b&&b.classList.contains('bdg-new')){b.classList.remove('bdg-new');b.classList.add('bdg-read');b.textContent='Lu';}}
+</script>
